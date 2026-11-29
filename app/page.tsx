@@ -1,9 +1,54 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 const PHONE = "254706515865";
 const baseMessage = "Hi Obanda, I want to check availability";
+
+const ROOM_PRICES: Record<string, number> = {
+  "Forest View Deluxe": 6500,
+  "Family Suite": 9500,
+  "Executive Cottage": 12000
+};
+
+type SavedBooking = {
+  id: number;
+  type: "stay" | "table";
+  name: string;
+  phone: string;
+  room: string;
+  checkIn: string;
+  checkOut: string;
+  guests: string;
+  specialRequest: string;
+  nights: number;
+  total: number;
+  deposit: number;
+  mpesaCode: string;
+  status: string;
+  createdAt: string;
+};
+
+function saveBooking(booking: SavedBooking) {
+  try {
+    const existing = JSON.parse(localStorage.getItem("obandaBookings") || "[]");
+    const bookings = Array.isArray(existing) ? existing : [];
+    localStorage.setItem("obandaBookings", JSON.stringify([booking, ...bookings]));
+  } catch {
+    // The guest can still continue to WhatsApp if browser storage is unavailable.
+  }
+}
+
+function localDateString() {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 10);
+}
+
+function countNights(start: string, end: string) {
+  return Math.round((Date.parse(end + "T00:00:00") - Date.parse(start + "T00:00:00")) / 86400000);
+}
+
 
 function whatsappUrl(message = baseMessage) {
   return `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
@@ -51,13 +96,66 @@ function WhatsAppLink({ children, className = "", message = baseMessage, arrow =
 }
 
 export default function Home() {
+  const [bookingType, setBookingType] = useState<"stay" | "table">("stay");
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  const [guests, setGuests] = useState("2 guests");
-  const bookingMessage = useMemo(() =>
-    `Hi Obanda, I want to check availability. Check-in: ${checkIn || "Flexible"}. Check-out: ${checkOut || "Flexible"}. Guests: ${guests}.`,
-    [checkIn, checkOut, guests]
-  );
+  const [room, setRoom] = useState("Forest View Deluxe");
+  const [guests, setGuests] = useState("2");
+  const [specialRequest, setSpecialRequest] = useState("");
+  const [summary, setSummary] = useState<SavedBooking | null>(null);
+  const [mpesaCode, setMpesaCode] = useState("");
+  const [tableName, setTableName] = useState("");
+  const [tablePhone, setTablePhone] = useState("");
+  const [tableDate, setTableDate] = useState("");
+  const [tableTime, setTableTime] = useState("19:00");
+  const [tableGuests, setTableGuests] = useState("2");
+
+  function confirmStay(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const nights = countNights(checkIn, checkOut);
+    if (!guestName.trim() || !guestPhone.trim() || !checkIn || !checkOut || nights < 1) return;
+    const total = (ROOM_PRICES[room] || 0) * nights;
+    const booking: SavedBooking = {
+      id: Date.now(), type: "stay", name: guestName.trim(), phone: guestPhone.trim(),
+      room, checkIn, checkOut, guests, specialRequest: specialRequest.trim(),
+      nights, total, deposit: Math.round(total * 0.3), mpesaCode: "",
+      status: "Awaiting M-PESA deposit", createdAt: new Date().toISOString()
+    };
+    saveBooking(booking);
+    setSummary(booking);
+    setMpesaCode("");
+  }
+
+  function submitPaidBooking() {
+    if (!summary || !/^[A-Z0-9]{8,12}$/i.test(mpesaCode.trim())) {
+      alert("Please enter a valid M-PESA transaction code (8–12 letters/numbers).");
+      return;
+    }
+    const updated = { ...summary, mpesaCode: mpesaCode.trim().toUpperCase(), status: "Payment code submitted — verify manually" };
+    try {
+      const all = JSON.parse(localStorage.getItem("obandaBookings") || "[]");
+      localStorage.setItem("obandaBookings", JSON.stringify(Array.isArray(all) ? all.map((b: SavedBooking) => b.id === summary.id ? updated : b) : [updated]));
+    } catch {}
+    const message = `Hi Obanda, New Booking! Name: ${summary.name}, Phone: ${summary.phone}, Room: ${summary.room}, Dates: ${summary.checkIn} to ${summary.checkOut}, Guests: ${summary.guests}, Total: KSh ${summary.total.toLocaleString("en-KE")}, Deposit: KSh ${summary.deposit.toLocaleString("en-KE")}, M-PESA Code: ${updated.mpesaCode}. Please confirm.`;
+    window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
+    setSummary(updated);
+  }
+
+  function bookTable(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!tableName.trim() || !tablePhone.trim() || !tableDate || !tableTime) return;
+    const booking: SavedBooking = {
+      id: Date.now(), type: "table", name: tableName.trim(), phone: tablePhone.trim(),
+      room: "Restaurant Table Only", checkIn: tableDate, checkOut: tableTime,
+      guests: tableGuests, specialRequest: "", nights: 0, total: 0, deposit: 0,
+      mpesaCode: "", status: "Table request sent — awaiting confirmation", createdAt: new Date().toISOString()
+    };
+    saveBooking(booking);
+    const message = `Hi Obanda, I want to book a table. Name: ${booking.name}, Phone: ${booking.phone}, Date: ${tableDate}, Time: ${tableTime}, Guests: ${tableGuests}. Please confirm.`;
+    window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
+  }
 
   return <main>
     <header className="site-header">
@@ -69,17 +167,50 @@ export default function Home() {
     <section className="hero" id="home"><div className="hero-image" /><div className="hero-shade" /><div className="hero-content">
       <p className="eyebrow hero-eyebrow">KAKAMEGA TOWN · KENYA</p><h1>Where the Forest<br />Meets Good Food.</h1>
       <p className="hero-copy">Rooms, restaurant & events in the heart of Kakamega. Book in 2 minutes on WhatsApp.</p>
-      <WhatsAppLink className="button button-gold hero-button">Check Availability on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink>
+      <a className="button button-gold hero-button" href="#booking">Book a Room or Table <span aria-hidden="true">↓</span></a>
       <span className="hero-caption">A slower kind of getaway</span>
     </div><div className="hero-side-note">STAY · TASTE · GATHER</div></section>
 
-    <section className="booking-wrap" aria-label="Check availability"><div className="availability-badge">Available Now in Kakamega Town <span>•</span> Open 24/7 <span>•</span> Reply on WhatsApp in minutes</div><div className="booking-card">
-      <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR WAY</span><strong>Plan your escape</strong></div>
-      <label className="booking-field"><span>CHECK-IN</span><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} aria-label="Check-in date" /></label>
-      <label className="booking-field"><span>CHECK-OUT</span><input type="date" min={checkIn || undefined} value={checkOut} onChange={e => setCheckOut(e.target.value)} aria-label="Check-out date" /></label>
-      <label className="booking-field guests-field"><span>GUESTS</span><select value={guests} onChange={e => setGuests(e.target.value)} aria-label="Number of guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select></label>
-      <WhatsAppLink className="button button-dark booking-button" message={bookingMessage}>Check Availability <span aria-hidden="true">↗</span></WhatsAppLink>
-    </div></section>
+    <section className="booking-wrap booking-system" id="booking" aria-label="Book a room or restaurant table">
+      <div className="availability-badge">Available Now in Kakamega Town <span>•</span> Open 24/7 <span>•</span> Reply on WhatsApp in minutes</div>
+      <div className="booking-panel">
+        <div className="booking-panel-heading"><p className="eyebrow">RESERVE YOUR EXPERIENCE</p><h2>Make a booking.</h2><p>Choose a comfortable stay or reserve a table. We’ll confirm availability with you on WhatsApp.</p></div>
+        <div className="booking-tabs" role="tablist" aria-label="Booking type">
+          <button type="button" className={bookingType === "stay" ? "booking-tab active" : "booking-tab"} onClick={() => { setBookingType("stay"); setSummary(null); }}>Room booking</button>
+          <button type="button" className={bookingType === "table" ? "booking-tab active" : "booking-tab"} onClick={() => { setBookingType("table"); setSummary(null); }}>Restaurant table</button>
+        </div>
+        {bookingType === "stay" ? <form className="booking-form" onSubmit={confirmStay}>
+          <label><span>FULL NAME / JINA KAMILI</span><input required value={guestName} onChange={e => { setGuestName(e.target.value); setSummary(null); }} placeholder="Your name" autoComplete="name" /></label>
+          <label><span>PHONE / WHATSAPP</span><input required type="tel" value={guestPhone} onChange={e => { setGuestPhone(e.target.value); setSummary(null); }} placeholder="07XX XXX XXX" autoComplete="tel" /></label>
+          <label><span>CHECK-IN DATE / TAREHE YA KUINGIA</span><input required type="date" min={localDateString()} value={checkIn} onChange={e => { setCheckIn(e.target.value); setSummary(null); }} /></label>
+          <label><span>CHECK-OUT DATE / TAREHE YA KUTOKA</span><input required type="date" min={checkIn ? new Date(Date.parse(checkIn + "T00:00:00") + 86400000).toISOString().slice(0, 10) : localDateString()} value={checkOut} onChange={e => { setCheckOut(e.target.value); setSummary(null); }} /></label>
+          <label className="booking-wide"><span>CHOOSE ROOM / CHAGUA CHUMBA</span><select value={room} onChange={e => { setRoom(e.target.value); setSummary(null); }}><option value="Forest View Deluxe">Forest View Deluxe — KSh 6,500 / night</option><option value="Family Suite">Family Suite — KSh 9,500 / night</option><option value="Executive Cottage">Executive Cottage — KSh 12,000 / night</option><option value="Restaurant Table Only">Restaurant Table Only — No room payment</option></select></label>
+          {room === "Restaurant Table Only" ? <div className="booking-wide table-redirect"><p>For a restaurant table, choose the Restaurant Table tab above. Table reservations do not require a deposit.</p><button type="button" className="button button-dark" onClick={() => setBookingType("table")}>Book a restaurant table</button></div> : <>
+            <label><span>NUMBER OF GUESTS / IDADI YA WAGENI</span><select value={guests} onChange={e => { setGuests(e.target.value); setSummary(null); }}>{["1","2","3","4","5","6","7","8","9","10"].map(n => <option key={n} value={n}>{n} {n === "1" ? "guest" : "guests"}</option>)}</select></label>
+            <label className="booking-wide"><span>SPECIAL REQUEST (OPTIONAL) / OMBI MAALUM</span><textarea rows={3} value={specialRequest} onChange={e => { setSpecialRequest(e.target.value); setSummary(null); }} placeholder="Tell us about any special requirements..." /></label>
+            <div className="booking-wide booking-submit-row"><p>Deposit is 30% of the room total. Balance is settled at the resort.</p><button type="submit" className="button button-dark booking-button">Confirm Booking <span aria-hidden="true">→</span></button></div>
+          </>}
+        </form> : <form className="booking-form table-form" onSubmit={bookTable}>
+          <label><span>FULL NAME / JINA KAMILI</span><input required value={tableName} onChange={e => setTableName(e.target.value)} placeholder="Your name" /></label>
+          <label><span>PHONE / WHATSAPP</span><input required type="tel" value={tablePhone} onChange={e => setTablePhone(e.target.value)} placeholder="07XX XXX XXX" /></label>
+          <label><span>DATE / TAREHE</span><input required type="date" min={localDateString()} value={tableDate} onChange={e => setTableDate(e.target.value)} /></label>
+          <label><span>TIME / MUDA</span><input required type="time" value={tableTime} onChange={e => setTableTime(e.target.value)} /></label>
+          <label><span>GUESTS / WAGENI</span><select value={tableGuests} onChange={e => setTableGuests(e.target.value)}>{["1","2","3","4","5","6","7","8","9","10","11","12"].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          <div className="booking-wide booking-submit-row"><p>No deposit required. Hakuna malipo ya awali kwa nafasi ya meza.</p><button type="submit" className="button button-dark booking-button">Book Table on WhatsApp <span aria-hidden="true">↗</span></button></div>
+        </form>}
+        {summary && <div className="booking-result" aria-live="polite">
+          <div className="booking-summary"><p className="eyebrow">BOOKING SUMMARY / MUHTASARI WA BOOKING</p><h3>Your stay details</h3>
+            <div><span>Guest</span><strong>{summary.name}</strong></div><div><span>Room</span><strong>{summary.room}</strong></div><div><span>Dates</span><strong>{summary.checkIn} to {summary.checkOut}</strong></div><div><span>Total nights / Jumla ya usiku</span><strong>{summary.nights}</strong></div><div><span>Room rate / Bei kwa usiku</span><strong>KSh {(ROOM_PRICES[summary.room] || 0).toLocaleString("en-KE")}</strong></div><div><span>Total price / Jumla</span><strong>KSh {summary.total.toLocaleString("en-KE")}</strong></div><div className="deposit-line"><span>Deposit to pay (30%) / Amana ya kulipa (30%)</span><strong>KSh {summary.deposit.toLocaleString("en-KE")}</strong></div>
+          </div>
+          <div className="mpesa-box"><p className="eyebrow">STEP 2 · PAYMENT / MALIPO</p><h3>Pay Deposit to Confirm</h3><p className="mpesa-amount">KSh {summary.deposit.toLocaleString("en-KE")}</p><p className="mpesa-payto">M-PESA Send Money to <strong>0706 515 865</strong><br />Account name: <strong>OBANDA</strong></p>
+            <ol><li><strong>English:</strong> Open M-PESA → Send Money → enter <b>0706 515 865</b>.<br /><strong>Kiswahili:</strong> Fungua M-PESA → Tuma Pesa → weka <b>0706 515 865</b>.</li><li><strong>English:</strong> Enter the deposit amount shown above.<br /><strong>Kiswahili:</strong> Weka kiasi cha amana kilichoonyeshwa hapo juu.</li><li><strong>English:</strong> Confirm the name OBANDA, then enter your M-PESA PIN.<br /><strong>Kiswahili:</strong> Hakikisha jina ni OBANDA, kisha weka PIN yako ya M-PESA.</li><li><strong>English:</strong> Copy the M-PESA confirmation code from your SMS.<br /><strong>Kiswahili:</strong> Nakili nambari ya uthibitisho kutoka kwa SMS ya M-PESA.</li></ol>
+            <label className="mpesa-code-field"><span>ENTER M-PESA CODE / WEKA NAMBA YA M-PESA</span><input value={mpesaCode} onChange={e => setMpesaCode(e.target.value.toUpperCase())} placeholder="e.g. QK12345678" maxLength={12} autoCapitalize="characters" /></label>
+            <button type="button" className="button button-dark booking-button" onClick={submitPaidBooking}>I Have Paid — Send Booking on WhatsApp <span aria-hidden="true">↗</span></button>
+            <p className="payment-note">Your payment code is sent to the resort for manual verification. Booking is confirmed only after the resort verifies payment. Malipo yatathibitishwa na usimamizi wa resort.</p>
+          </div>
+        </div>}
+      </div>
+    </section>
 
     <section className="story section-shell"><div className="story-image-wrap">
       <Photo src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1400&q=85" alt="Sunlight filtering through a lush green forest" className="story-image" /><span className="image-note">A LITTLE CLOSER TO NATURE</span>
