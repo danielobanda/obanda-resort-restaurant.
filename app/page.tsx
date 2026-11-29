@@ -1,0 +1,144 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+const PHONE = "254700000000";
+const baseMessage = "Hi Obanda Resort, I want to check availability";
+
+function whatsappUrl(message = baseMessage) {
+  return `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+function Photo({ src, alt, className = "", position = "center" }: {
+  src: string; alt: string; className?: string; position?: string;
+}) {
+  return (
+    <div role="img" aria-label={alt} className={`photo ${className}`}
+      style={{ backgroundImage: `url("${src}")`, backgroundPosition: position }} />
+  );
+}
+
+const rooms = [
+  { name: "Forest View Deluxe", price: "KSh 6,500", image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=82", alt: "Warm, elegant lodge bedroom", features: ["2 guests", "Breakfast included", "Forest-facing outlook"] },
+  { name: "Family Suite", price: "KSh 9,500", image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=82", alt: "Comfortable spacious family suite", features: ["Up to 4 guests", "Breakfast + dinner", "Extra space to unwind"] },
+  { name: "Executive Cottage", price: "KSh 12,000", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=82", alt: "Private cottage sitting area", features: ["2 guests", "Private balcony", "Quiet, tucked-away setting"] }
+];
+
+const dishes = [
+  { name: "Ugali + Tilapia", description: "Lake-style tilapia, crisp greens and soft ugali.", price: "KSh 850", image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80" },
+  { name: "Nyama Choma Platter", description: "Slow-grilled meat, kachumbari and a little fire.", price: "KSh 1,500", image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80" },
+  { name: "Pilau + Kachumbari", description: "Fragrant Swahili-spiced rice with fresh kachumbari.", price: "KSh 650", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80" },
+  { name: "Grilled Chicken + Chips", description: "Herb-marinated chicken, grilled and served golden.", price: "KSh 750", image: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=900&q=80" },
+  { name: "Forest Vegetable Curry", description: "A comforting seasonal vegetable curry, full of flavour.", price: "KSh 600", image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80" },
+  { name: "Mandazi + Chai", description: "Freshly made mandazi with a hot cup of Kenyan tea.", price: "KSh 250", image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=900&q=80" }
+];
+
+const gallery = [
+  { title: "The lodge", image: "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1000&q=82" },
+  { title: "Food, made with care", image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=82" },
+  { title: "The forest", image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=82" },
+  { title: "Wedding moments", image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=82" },
+  { title: "Time together", image: "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1000&q=82" },
+  { title: "A place to pause", image: "https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1000&q=82" }
+];
+
+function WhatsAppLink({ children, className = "", message = baseMessage, arrow = false, ariaLabel }: {
+  children: React.ReactNode; className?: string; message?: string; arrow?: boolean; ariaLabel?: string;
+}) {
+  return <a className={className} aria-label={ariaLabel} href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer">
+    {children}{arrow && <span aria-hidden="true"> ↗</span>}
+  </a>;
+}
+
+export default function Home() {
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("2 guests");
+  const bookingMessage = useMemo(() =>
+    `${baseMessage}. Check-in: ${checkIn || "Flexible"}. Check-out: ${checkOut || "Flexible"}. Guests: ${guests}.`,
+    [checkIn, checkOut, guests]
+  );
+
+  return <main>
+    <header className="site-header">
+      <a className="brand" href="#home" aria-label="Obanda Resort home"><span className="brand-mark">O</span><span className="brand-word">OBANDA</span><span className="brand-sub">RESORT & RESTAURANT</span></a>
+      <nav className="desktop-nav" aria-label="Main navigation"><a href="#rooms">Rooms</a><a href="#restaurant">Restaurant</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav>
+      <WhatsAppLink className="header-cta"><span className="wa-dot" /> Check Availability</WhatsAppLink>
+    </header>
+
+    <section className="hero" id="home"><div className="hero-image" /><div className="hero-shade" /><div className="hero-content">
+      <p className="eyebrow hero-eyebrow">KAKAMEGA · WESTERN KENYA</p><h1>Where the Forest<br />Meets Good Food.</h1>
+      <p className="hero-copy">Rooms, restaurant & events in the heart of Kakamega. Book in 2 minutes on WhatsApp.</p>
+      <WhatsAppLink className="button button-gold hero-button">Check Availability on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink>
+      <span className="hero-caption">A slower kind of getaway</span>
+    </div><div className="hero-side-note">STAY · TASTE · GATHER</div></section>
+
+    <section className="booking-wrap" aria-label="Check availability"><div className="booking-card">
+      <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR WAY</span><strong>Plan your escape</strong></div>
+      <label className="booking-field"><span>CHECK-IN</span><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} aria-label="Check-in date" /></label>
+      <label className="booking-field"><span>CHECK-OUT</span><input type="date" min={checkIn || undefined} value={checkOut} onChange={e => setCheckOut(e.target.value)} aria-label="Check-out date" /></label>
+      <label className="booking-field guests-field"><span>GUESTS</span><select value={guests} onChange={e => setGuests(e.target.value)} aria-label="Number of guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option><option>5+ guests</option></select></label>
+      <WhatsAppLink className="button button-dark booking-button" message={bookingMessage}>Check Availability <span aria-hidden="true">↗</span></WhatsAppLink>
+    </div></section>
+
+    <section className="story section-shell"><div className="story-image-wrap">
+      <Photo src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1400&q=85" alt="Sunlight filtering through a lush green forest" className="story-image" /><span className="image-note">A LITTLE CLOSER TO NATURE</span>
+    </div><div className="story-copy"><p className="eyebrow">THE OBANDA STORY</p><h2>Come as you are.<br /><em>Feel at home.</em></h2>
+      <p>A family-run escape in Kakamega, made for unhurried mornings, generous plates and the kind of time together that stays with you.</p>
+      <div className="story-facts"><div><strong>12</strong><span>ROOMS</span></div><div><strong>01</strong><span>RESTAURANT</span></div><div><strong>100%</strong><span>KENYAN HOSPITALITY</span></div></div>
+    </div></section>
+
+    <section className="rooms-section section-pad" id="rooms"><div className="section-heading"><div><p className="eyebrow">REST, RECHARGE, REPEAT</p><h2>A room to call yours.</h2></div><p className="section-aside">Thoughtful comfort, with the forest never far away.</p></div>
+      <div className="room-grid">{rooms.map((room, index) => <article className="room-card" key={room.name}>
+        <div className="room-photo-wrap"><Photo src={room.image} alt={room.alt} className="room-photo" /><span className="photo-index">0{index + 1} / 03</span></div>
+        <div className="room-info"><div className="room-title-row"><h3>{room.name}</h3><span className="room-price">{room.price}<small> / night</small></span></div>
+          <ul className="feature-list">{room.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+          <WhatsAppLink className="text-link" message={`${baseMessage}. I am interested in the ${room.name} (${room.price} per night).`} arrow>Book this room</WhatsAppLink>
+        </div></article>)}</div>
+    </section>
+
+    <section className="restaurant-section" id="restaurant"><div className="restaurant-top section-pad"><div><p className="eyebrow">FRESH FROM OUR KITCHEN</p><h2>Eat Like Home,<br /><em>But Better.</em></h2></div>
+      <div className="restaurant-intro"><p>Familiar Kenyan favourites, made with care and served generously. Pull up a chair — there is always room at the table.</p><span className="handwritten">Karibu sana.</span></div>
+    </div><div className="dish-grid section-pad">{dishes.map(dish => <article className="dish-card" key={dish.name}>
+      <Photo src={dish.image} alt={dish.name} className="dish-photo" /><div className="dish-details"><div className="dish-name-row"><h3>{dish.name}</h3><span>{dish.price}</span></div><p>{dish.description}</p></div>
+    </article>)}</div><div className="menu-cta"><WhatsAppLink className="button button-outline-light" message="Hi Obanda Resort, please share your full restaurant menu.">View Full Menu on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink></div></section>
+
+    <section className="gallery-section section-pad" id="gallery"><div className="section-heading"><div><p className="eyebrow">A GLIMPSE OF OBANDA</p><h2>Moments worth keeping.</h2></div><p className="section-aside">A place for little celebrations and big memories.</p></div>
+      <div className="gallery-grid">{gallery.map((item, index) => <figure className={`gallery-item gallery-item-${index + 1}`} key={item.title}><Photo src={item.image} alt={item.title} className="gallery-photo" /><figcaption>{item.title}</figcaption></figure>)}</div>
+    </section>
+
+    <section className="reviews-section section-pad" id="reviews"><div className="reviews-heading"><p className="eyebrow">KIND WORDS, SHARED</p><h2>Stories from our guests.</h2><p>Good memories are even better when they are shared.</p></div>
+      <div className="review-grid">
+        <article className="review-card"><div className="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Best weekend we have had in years. Food was amazing.”</blockquote><p className="review-author">Mary <span>· Nairobi</span></p></article>
+        <article className="review-card"><div className="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Booked on WhatsApp in 2 minutes. Very easy.”</blockquote><p className="review-author">Kevin <span>· Kisumu</span></p></article>
+        <article className="review-card"><div className="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Perfect for our wedding. Team was so kind.”</blockquote><p className="review-author">Faith & John <span>· Kakamega</span></p></article>
+      </div>
+      <div className="trust-row"><div><strong>4.9</strong><span>ON GOOGLE</span></div><div><strong>12</strong><span>ROOMS</span></div><div><strong>2022</strong><span>ESTABLISHED</span></div></div>
+      <p className="demo-disclaimer">Demo content: ratings, reviews, room count and establishment date are illustrative. Replace with verified resort details before publishing.</p>
+    </section>
+
+    <section className="events-section"><div className="events-image"><Photo src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=85" alt="Elegant outdoor wedding reception setup" className="events-photo" /></div>
+      <div className="events-copy"><p className="eyebrow">GATHER A LITTLE CLOSER</p><h2>Good days are<br /><em>better together.</em></h2>
+        <p>From a beautiful wedding day to a birthday lunch or a quiet church retreat, let us help you bring your people together.</p>
+        <div className="event-types"><span>Weddings</span><span>Birthdays</span><span>Church retreats</span></div>
+        <WhatsAppLink className="text-link" message="Hi Obanda Resort, I would like to ask about your event packages for a wedding, birthday or church retreat." arrow>Ask for Event Package</WhatsAppLink>
+      </div>
+    </section>
+
+    <section className="final-cta"><div className="final-ornament">✳</div><p className="eyebrow">YOUR KAKAMEGA ESCAPE AWAITS</p><h2>Have a Date in Mind?<br /><em>Let’s Talk Today.</em></h2>
+      <p>Tell us what you have in mind. We’ll take it from there.</p><WhatsAppLink className="button button-gold">Chat on WhatsApp Now <span aria-hidden="true">↗</span></WhatsAppLink>
+    </section>
+
+    <footer className="footer" id="contact"><div className="footer-main">
+      <div className="footer-brand"><a className="brand brand-footer" href="#home"><span className="brand-mark">O</span><span className="brand-word">OBANDA</span><span className="brand-sub">RESORT & RESTAURANT</span></a><p>Where the Forest Meets Good Food.</p></div>
+      <div className="footer-column"><span className="footer-label">FIND US</span><p>Khayeka, Kakamega<br />Western Kenya</p><a href="https://www.google.com/maps/search/?api=1&query=Khayeka%2C+Kakamega%2C+Kenya" target="_blank" rel="noreferrer">Open map ↗</a></div>
+      <div className="footer-column"><span className="footer-label">SAY HELLO</span><a href="tel:+254700000000">0700 000 000</a><a href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp us ↗</a></div>
+      <div className="footer-column"><span className="footer-label">OPEN DAILY</span><p>Restaurant<br />7:00am – 10:00pm</p></div>
+    </div>
+    <div className="map-placeholder"><span className="map-pin">⌖</span><span>KHAYEKA · KAKAMEGA · KENYA</span><a href="https://www.google.com/maps/search/?api=1&query=Khayeka%2C+Kakamega%2C+Kenya" target="_blank" rel="noreferrer">VIEW DIRECTIONS ↗</a></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} OBANDA RESORT & RESTAURANT</span><span>MADE WITH CARE IN KENYA</span></div>
+    </footer>
+
+    <WhatsAppLink className="floating-whatsapp" ariaLabel="Chat with Obanda Resort on WhatsApp"><span className="wa-icon">◔</span><span className="floating-label">Chat with us</span></WhatsAppLink>
+  </main>;
+}
