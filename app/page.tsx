@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 const PHONE = "254706515865";
 const baseMessage = "Hi Obanda, I want to check availability";
@@ -111,11 +111,6 @@ export default function Home() {
   const [tableDate, setTableDate] = useState("");
   const [tableTime, setTableTime] = useState("19:00");
   const [tableGuests, setTableGuests] = useState("2");
-
-  const bookingMessage = useMemo(() =>
-    `Hi Obanda, I want to check availability. Check-in: ${checkIn || "Flexible"}. Check-out: ${checkOut || "Flexible"}. Guests: ${guests}.`,
-    [checkIn, checkOut, guests]
-  );
 
   function confirmStay(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
