@@ -172,7 +172,7 @@ export default function Home() {
     <section className="hero" id="home"><div className="hero-image" /><div className="hero-shade" /><div className="hero-content">
       <p className="eyebrow hero-eyebrow">KAKAMEGA TOWN · KENYA</p><h1>Where the Forest<br />Meets Good Food.</h1>
       <p className="hero-copy">Rooms, restaurant & events in the heart of Kakamega. Book in 2 minutes on WhatsApp.</p>
-      <WhatsAppLink className="button button-gold hero-button">Check Availability on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink>
+      <a className="button button-gold hero-button" href="#booking">Book a Room or Table <span aria-hidden="true">↓</span></a>
       <span className="hero-caption">A slower kind of getaway</span>
     </div><div className="hero-side-note">STAY · TASTE · GATHER</div></section>
 
@@ -185,14 +185,14 @@ export default function Home() {
           <button type="button" className={bookingType === "table" ? "booking-tab active" : "booking-tab"} onClick={() => { setBookingType("table"); setSummary(null); }}>Restaurant table</button>
         </div>
         {bookingType === "stay" ? <form className="booking-form" onSubmit={confirmStay}>
-          <label><span>FULL NAME / JINA KAMILI</span><input required value={guestName} onChange={e => setGuestName(e.target.value)} placeholder="Your name" autoComplete="name" /></label>
-          <label><span>PHONE / WHATSAPP</span><input required type="tel" value={guestPhone} onChange={e => setGuestPhone(e.target.value)} placeholder="07XX XXX XXX" autoComplete="tel" /></label>
+          <label><span>FULL NAME / JINA KAMILI</span><input required value={guestName} onChange={e => { setGuestName(e.target.value); setSummary(null); }} placeholder="Your name" autoComplete="name" /></label>
+          <label><span>PHONE / WHATSAPP</span><input required type="tel" value={guestPhone} onChange={e => { setGuestPhone(e.target.value); setSummary(null); }} placeholder="07XX XXX XXX" autoComplete="tel" /></label>
           <label><span>CHECK-IN DATE / TAREHE YA KUINGIA</span><input required type="date" min={localDateString()} value={checkIn} onChange={e => { setCheckIn(e.target.value); setSummary(null); }} /></label>
-          <label><span>CHECK-OUT DATE / TAREHE YA KUTOKA</span><input required type="date" min={checkIn || localDateString()} value={checkOut} onChange={e => { setCheckOut(e.target.value); setSummary(null); }} /></label>
+          <label><span>CHECK-OUT DATE / TAREHE YA KUTOKA</span><input required type="date" min={checkIn ? new Date(Date.parse(checkIn + "T00:00:00") + 86400000).toISOString().slice(0, 10) : localDateString()} value={checkOut} onChange={e => { setCheckOut(e.target.value); setSummary(null); }} /></label>
           <label className="booking-wide"><span>CHOOSE ROOM / CHAGUA CHUMBA</span><select value={room} onChange={e => { setRoom(e.target.value); setSummary(null); }}><option value="Forest View Deluxe">Forest View Deluxe — KSh 6,500 / night</option><option value="Family Suite">Family Suite — KSh 9,500 / night</option><option value="Executive Cottage">Executive Cottage — KSh 12,000 / night</option><option value="Restaurant Table Only">Restaurant Table Only — No room payment</option></select></label>
           {room === "Restaurant Table Only" ? <div className="booking-wide table-redirect"><p>For a restaurant table, choose the Restaurant Table tab above. Table reservations do not require a deposit.</p><button type="button" className="button button-dark" onClick={() => setBookingType("table")}>Book a restaurant table</button></div> : <>
-            <label><span>NUMBER OF GUESTS / IDADI YA WAGENI</span><select value={guests} onChange={e => setGuests(e.target.value)}>{["1","2","3","4","5","6","7","8","9","10"].map(n => <option key={n} value={n}>{n} {n === "1" ? "guest" : "guests"}</option>)}</select></label>
-            <label className="booking-wide"><span>SPECIAL REQUEST (OPTIONAL) / OMBI MAALUM</span><textarea rows={3} value={specialRequest} onChange={e => setSpecialRequest(e.target.value)} placeholder="Tell us about any special requirements..." /></label>
+            <label><span>NUMBER OF GUESTS / IDADI YA WAGENI</span><select value={guests} onChange={e => { setGuests(e.target.value); setSummary(null); }}>{["1","2","3","4","5","6","7","8","9","10"].map(n => <option key={n} value={n}>{n} {n === "1" ? "guest" : "guests"}</option>)}</select></label>
+            <label className="booking-wide"><span>SPECIAL REQUEST (OPTIONAL) / OMBI MAALUM</span><textarea rows={3} value={specialRequest} onChange={e => { setSpecialRequest(e.target.value); setSummary(null); }} placeholder="Tell us about any special requirements..." /></label>
             <div className="booking-wide booking-submit-row"><p>Deposit is 30% of the room total. Balance is settled at the resort.</p><button type="submit" className="button button-dark booking-button">Confirm Booking <span aria-hidden="true">→</span></button></div>
           </>}
         </form> : <form className="booking-form table-form" onSubmit={bookTable}>
