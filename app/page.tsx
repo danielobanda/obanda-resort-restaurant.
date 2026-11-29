@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 
-const PHONE = "254700000000";
-const baseMessage = "Hi Obanda Resort, I want to check availability";
+const PHONE = "254706515865";
+const baseMessage = "Hi Obanda, I want to check availability";
 
 function whatsappUrl(message = baseMessage) {
   return `https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`;
@@ -55,7 +55,7 @@ export default function Home() {
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState("2 guests");
   const bookingMessage = useMemo(() =>
-    `${baseMessage}. Check-in: ${checkIn || "Flexible"}. Check-out: ${checkOut || "Flexible"}. Guests: ${guests}.`,
+    `Hi Obanda, I want to check availability. Check-in: ${checkIn || "Flexible"}. Check-out: ${checkOut || "Flexible"}. Guests: ${guests}.`,
     [checkIn, checkOut, guests]
   );
 
@@ -63,17 +63,17 @@ export default function Home() {
     <header className="site-header">
       <a className="brand" href="#home" aria-label="Obanda Resort home"><span className="brand-mark">O</span><span className="brand-word">OBANDA</span><span className="brand-sub">RESORT & RESTAURANT</span></a>
       <nav className="desktop-nav" aria-label="Main navigation"><a href="#rooms">Rooms</a><a href="#restaurant">Restaurant</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav>
-      <WhatsAppLink className="header-cta"><span className="wa-dot" /> Check Availability</WhatsAppLink>
+      <WhatsAppLink className="header-cta"><span className="wa-dot" /> 0706 515 865 · WhatsApp</WhatsAppLink>
     </header>
 
     <section className="hero" id="home"><div className="hero-image" /><div className="hero-shade" /><div className="hero-content">
-      <p className="eyebrow hero-eyebrow">KAKAMEGA · WESTERN KENYA</p><h1>Where the Forest<br />Meets Good Food.</h1>
+      <p className="eyebrow hero-eyebrow">KAKAMEGA TOWN · KENYA</p><h1>Where the Forest<br />Meets Good Food.</h1>
       <p className="hero-copy">Rooms, restaurant & events in the heart of Kakamega. Book in 2 minutes on WhatsApp.</p>
       <WhatsAppLink className="button button-gold hero-button">Check Availability on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink>
       <span className="hero-caption">A slower kind of getaway</span>
     </div><div className="hero-side-note">STAY · TASTE · GATHER</div></section>
 
-    <section className="booking-wrap" aria-label="Check availability"><div className="booking-card">
+    <section className="booking-wrap" aria-label="Check availability"><div className="availability-badge">Available Now in Kakamega Town <span>•</span> Open 24/7 <span>•</span> Reply on WhatsApp in minutes</div><div className="booking-card">
       <div className="booking-intro"><span className="eyebrow">YOUR STAY, YOUR WAY</span><strong>Plan your escape</strong></div>
       <label className="booking-field"><span>CHECK-IN</span><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} aria-label="Check-in date" /></label>
       <label className="booking-field"><span>CHECK-OUT</span><input type="date" min={checkIn || undefined} value={checkOut} onChange={e => setCheckOut(e.target.value)} aria-label="Check-out date" /></label>
@@ -84,7 +84,7 @@ export default function Home() {
     <section className="story section-shell"><div className="story-image-wrap">
       <Photo src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1400&q=85" alt="Sunlight filtering through a lush green forest" className="story-image" /><span className="image-note">A LITTLE CLOSER TO NATURE</span>
     </div><div className="story-copy"><p className="eyebrow">THE OBANDA STORY</p><h2>Come as you are.<br /><em>Feel at home.</em></h2>
-      <p>A family-run escape in Kakamega, made for unhurried mornings, generous plates and the kind of time together that stays with you.</p>
+      <p>A family-run escape in Kakamega, made for unhurried mornings, generous plates and the kind of time together that stays with you. Located in Kakamega Town, 5 minutes from Kakamega Forest.</p>
       <div className="story-facts"><div><strong>12</strong><span>ROOMS</span></div><div><strong>01</strong><span>RESTAURANT</span></div><div><strong>100%</strong><span>KENYAN HOSPITALITY</span></div></div>
     </div></section>
 
@@ -93,7 +93,7 @@ export default function Home() {
         <div className="room-photo-wrap"><Photo src={room.image} alt={room.alt} className="room-photo" /><span className="photo-index">0{index + 1} / 03</span></div>
         <div className="room-info"><div className="room-title-row"><h3>{room.name}</h3><span className="room-price">{room.price}<small> / night</small></span></div>
           <ul className="feature-list">{room.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-          <WhatsAppLink className="text-link" message={`${baseMessage}. I am interested in the ${room.name} (${room.price} per night).`} arrow>Book this room</WhatsAppLink>
+          <WhatsAppLink className="text-link" message={`Hi Obanda, I want to book ${room.name} for [Dates]`} arrow>Book this room</WhatsAppLink>
         </div></article>)}</div>
     </section>
 
@@ -101,7 +101,7 @@ export default function Home() {
       <div className="restaurant-intro"><p>Familiar Kenyan favourites, made with care and served generously. Pull up a chair — there is always room at the table.</p><span className="handwritten">Karibu sana.</span></div>
     </div><div className="dish-grid section-pad">{dishes.map(dish => <article className="dish-card" key={dish.name}>
       <Photo src={dish.image} alt={dish.name} className="dish-photo" /><div className="dish-details"><div className="dish-name-row"><h3>{dish.name}</h3><span>{dish.price}</span></div><p>{dish.description}</p></div>
-    </article>)}</div><div className="menu-cta"><WhatsAppLink className="button button-outline-light" message="Hi Obanda Resort, please share your full restaurant menu.">View Full Menu on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink></div></section>
+    </article>)}</div><div className="menu-cta"><WhatsAppLink className="button button-outline-light" message="Hi Obanda, I want to book a table">View Full Menu on WhatsApp <span aria-hidden="true">↗</span></WhatsAppLink></div></section>
 
     <section className="gallery-section section-pad" id="gallery"><div className="section-heading"><div><p className="eyebrow">A GLIMPSE OF OBANDA</p><h2>Moments worth keeping.</h2></div><p className="section-aside">A place for little celebrations and big memories.</p></div>
       <div className="gallery-grid">{gallery.map((item, index) => <figure className={`gallery-item gallery-item-${index + 1}`} key={item.title}><Photo src={item.image} alt={item.title} className="gallery-photo" /><figcaption>{item.title}</figcaption></figure>)}</div>
@@ -121,7 +121,7 @@ export default function Home() {
       <div className="events-copy"><p className="eyebrow">GATHER A LITTLE CLOSER</p><h2>Good days are<br /><em>better together.</em></h2>
         <p>From a beautiful wedding day to a birthday lunch or a quiet church retreat, let us help you bring your people together.</p>
         <div className="event-types"><span>Weddings</span><span>Birthdays</span><span>Church retreats</span></div>
-        <WhatsAppLink className="text-link" message="Hi Obanda Resort, I would like to ask about your event packages for a wedding, birthday or church retreat." arrow>Ask for Event Package</WhatsAppLink>
+        <WhatsAppLink className="text-link" message="Hi Obanda, I want an event package" arrow>Ask for Event Package</WhatsAppLink>
       </div>
     </section>
 
@@ -130,12 +130,12 @@ export default function Home() {
     </section>
 
     <footer className="footer" id="contact"><div className="footer-main">
-      <div className="footer-brand"><a className="brand brand-footer" href="#home"><span className="brand-mark">O</span><span className="brand-word">OBANDA</span><span className="brand-sub">RESORT & RESTAURANT</span></a><p>Where the Forest Meets Good Food.</p></div>
-      <div className="footer-column"><span className="footer-label">FIND US</span><p>Khayeka, Kakamega<br />Western Kenya</p><a href="https://www.google.com/maps/search/?api=1&query=Khayeka%2C+Kakamega%2C+Kenya" target="_blank" rel="noreferrer">Open map ↗</a></div>
-      <div className="footer-column"><span className="footer-label">SAY HELLO</span><a href="tel:+254700000000">0700 000 000</a><a href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp us ↗</a></div>
-      <div className="footer-column"><span className="footer-label">OPEN DAILY</span><p>Restaurant<br />7:00am – 10:00pm</p></div>
+      <div className="footer-brand"><a className="brand brand-footer" href="#home"><span className="brand-mark">O</span><span className="brand-word">OBANDA</span><span className="brand-sub">RESORT & RESTAURANT</span></a><p>Where the Forest Meets Good Food.</p><p>Location: Kakamega Town<br />Hours: Open 24/7</p></div>
+      <div className="footer-column"><span className="footer-label">FIND US</span><p>Kakamega Town, Opposite Kakamega Forest Road, Kakamega</p><a href="https://www.google.com/maps/search/?api=1&query=Kakamega+Town%2C+Kakamega+County%2C+Kenya" target="_blank" rel="noreferrer">Open map ↗</a></div>
+      <div className="footer-column"><span className="footer-label">CONTACT</span><a href="tel:+254706515865">Phone / WhatsApp: 0706 515 865</a><a href={whatsappUrl()} target="_blank" rel="noreferrer">WhatsApp us ↗</a><p>Location: Kakamega Town</p></div>
+      <div className="footer-column"><span className="footer-label">OPEN 24/7</span><p>Restaurant: Open 24/7<br />Reception / Check-in: Open 24/7<br />WhatsApp Booking: Available 24/7 - We reply fast</p></div>
     </div>
-    <div className="map-placeholder"><span className="map-pin">⌖</span><span>KHAYEKA · KAKAMEGA · KENYA</span><a href="https://www.google.com/maps/search/?api=1&query=Khayeka%2C+Kakamega%2C+Kenya" target="_blank" rel="noreferrer">VIEW DIRECTIONS ↗</a></div>
+    <div className="map-placeholder"><span className="map-pin">⌖</span><span>KAKAMEGA TOWN · KAKAMEGA COUNTY · KENYA</span><a href="https://www.google.com/maps/search/?api=1&query=Kakamega+Town%2C+Kakamega+County%2C+Kenya" target="_blank" rel="noreferrer">VIEW DIRECTIONS ↗</a></div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} OBANDA RESORT & RESTAURANT</span><span>MADE WITH CARE IN KENYA</span></div>
     </footer>
 
